@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solve Puzzle</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="/student">Back to Quizzes</a>
+        </div>
+
+        <h1>Solve Crossword</h1>
+
+        <form method="post" action="/solve/{{ quiz_id }}" id="puzzleForm" style="max-width: 100%;">
+            <div style="margin-bottom: 2rem; text-align: center;">
+                <label for="roll">Student Roll Number:</label>
+                <input name="roll" id="roll" required placeholder="Enter your Roll No">
+            </div>
+
+            <input type="hidden" name="submission" id="sub">
+
+            <div class="crossword-layout">
+                <div class="grid-container">
+                    <table>
+                        {% for row in grid %}
+                        <tr>
+                            {% for c in row %}
+                            {% if c %}
+                            <td>
+                                {% if c.num %}
+                                <span class="cell-number">{{ c.num }}</span>
+                                {% endif %}
+                                <input maxlength="1" class="cell-input" oninput="record()" data-row="{{ loop.index0 }}"
+                                    data-col="{{ loop.index0 }}">
+                            </td>
+                            {% else %}
+                            <td class="empty"></td>
+                            {% endif %}
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+
+                <div class="clues-container">
+                    <h2>Clues</h2>
+                    <div class="clues-list">
+                        <div class="clue-group">
+                            <h3>Across</h3>
+                            {% for clue in clues if clue.direction == 'Across' %}
+                            <div class="clue-item">
+                                <span class="clue-number">{{ clue.number }}.</span>
+                                {{ clue.question }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="clue-group">
+                            <h3>Down</h3>
+                            {% for clue in clues if clue.direction == 'Down' %}
+                            <div class="clue-item">
+                                <span class="clue-number">{{ clue.number }}.</span>
+                                {{ clue.question }}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <button type="submit" style="width: 200px; font-size: 1.2rem;">Submit Puzzle</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function record() {
+            let letters = "";
+            // Iterate through all inputs in DOM order.
+            // Since the table is generated row by row, left to right, 
+            // querySelectorAll will return them in that exact order.
+            // This matches the reconstruction logic in the backend.
+            document.querySelectorAll(".cell-input").forEach(x => {
+                if (x.value) letters += x.value.toUpperCase();
+                else letters += " "; // Use space for empty to keep alignment? 
+                // Wait, if user skips a cell, the backend reconstruction relies on index.
+                // If we just concatenate values, we lose position if some are empty.
+                // BUT, the backend iterates grid cells and pulls from submission string index.
+                // If submission string is shorter than total grid cells, it will fail/stop.
+                // So we MUST include placeholders for empty cells if we want position accuracy?
+                // OR, we can just ensure the user fills everything?
+                // Better: Let's use a fixed length string?
+                // Actually, the previous logic was "if w in submission".
+                // My new logic is "reconstruct grid".
+                // To reconstruct grid, I need a 1:1 mapping of input field to character.
+                // So I should include a character for every input field, even if empty.
+                // Let's use a placeholder like '-' or ' ' for empty.
+            });
+
+            // Let's refine the record function to handle empty inputs
+            letters = "";
+            document.querySelectorAll(".cell-input").forEach(x => {
+                letters += x.value ? x.value.toUpperCase() : "-";
+            });
+            document.getElementById("sub").value = letters;
+        }
+
+        // Auto-focus next input
+        const inputs = document.querySelectorAll('.cell-input');
+        inputs.forEach((input, index) => {
+            input.addEventListener('input', function () {
+                if (this.value.length === 1) {
+                    if (index + 1 < inputs.length) {
+                        inputs[index + 1].focus();
+                    }
+                }
+                record(); // Update on every input
+            });
+
+            input.addEventListener('keydown', function (e) {
+                if (e.key === 'Backspace' && this.value.length === 0) {
+                    if (index - 1 >= 0) {
+                        inputs[index - 1].focus();
+                    }
+                }
+                setTimeout(record, 10); // Update after keydown (for backspace)
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submission Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Submission Result</h1>
+        <div style="text-align: center; padding: 2rem;">
+            <div style="font-size: 1.5rem; margin-bottom: 1rem;">
+                Roll Number: <strong>{{ roll }}</strong>
+            </div>
+            <div style="font-size: 3rem; color: var(--accent-color); font-weight: bold; margin-bottom: 2rem;">
+                Score: {{ score }}
+            </div>
+            <a href="/student"><button>Back to Quizzes</button></a>
+        </div>
+    </div>
+</body>
+
+</html>

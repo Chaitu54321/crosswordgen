@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Student Portal</h1>
+        <div class="nav">
+            <a href="/">Teacher Login</a>
+        </div>
+
+        <h2>Available Quizzes</h2>
+        {% if quizzes %}
+        <div style="display: flex; flex-direction: column; gap: 1rem; align-items: center;">
+            {% for id, name in quizzes %}
+            <div
+                style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; width: 100%; max-width: 500px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #dee2e6;">
+                <span style="font-size: 1.2rem; font-weight: bold;">{{ name }}</span>
+                <a href="/solve/{{ id }}"><button>Start Quiz</button></a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="text-align: center;">No quizzes available at the moment.</p>
+        {% endif %}
+    </div>
+</body>
+
+</html>

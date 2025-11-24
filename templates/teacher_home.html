@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Dashboard - Crossword Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <h1>Teacher Dashboard</h1>
+        <div class="nav">
+            <a href="/">Home</a>
+            <a href="/student">Student Portal</a>
+        </div>
+
+        <div style="margin-bottom: 2rem;">
+            <h2>Create New Quiz</h2>
+            <form action="/quiz/create" method="post" style="flex-direction: row; align-items: center;">
+                <input name="name" placeholder="Quiz Name (e.g. Math Quiz)" required style="flex: 1;">
+                <button type="submit">Create</button>
+            </form>
+        </div>
+
+        <h2>Your Quizzes</h2>
+        {% if quizzes %}
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th>Quiz Name</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for id, name in quizzes %}
+                <tr>
+                    <td>{{ name }}</td>
+                    <td>
+                        <a href="/quiz/{{ id }}/upload">Edit Words</a> |
+                        <a href="/quiz/{{ id }}/puzzle">View Puzzle</a> |
+                        <a href="/quiz/{{ id }}/results">View Results</a> |
+                        <button class="small-btn" onclick="copyLink({{ id }})">Copy Student Link</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No quizzes created yet.</p>
+        {% endif %}
+    </div>
+
+    <script>
+        function copyLink(id) {
+            const url = window.location.origin + "/solve/" + id;
+            navigator.clipboard.writeText(url).then(() => {
+                alert("Link copied to clipboard: " + url);
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generated Puzzle - Teacher View</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="/">Dashboard</a>
+            <a href="/quiz/{{ quiz_id }}/upload">Edit Words</a>
+            <button class="small-btn" onclick="copyLink({{ quiz_id }})" style="margin-left: auto;">Copy Student
+                Link</button>
+        </div>
+
+        <h1>{{ quiz_name }} (Teacher View)</h1>
+
+        <div class="crossword-layout">
+            <div class="grid-container">
+                <table>
+                    {% for row in grid %}
+                    <tr>
+                        {% for c in row %}
+                        {% if c %}
+                        <td>
+                            {% if c.num %}
+                            <span class="cell-number">{{ c.num }}</span>
+                            {% endif %}
+                            <div class="cell-content">{{ c.char }}</div>
+                        </td>
+                        {% else %}
+                        <td class="empty"></td>
+                        {% endif %}
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div class="clues-container">
+                <h2>Clues & Answers</h2>
+                <div class="clues-list">
+                    <div class="clue-group">
+                        <h3>Across</h3>
+                        {% for clue in clues if clue.direction == 'Across' %}
+                        <div class="clue-item">
+                            <span class="clue-number">{{ clue.number }}.</span>
+                            {{ clue.question }} <strong>({{ clue.answer }})</strong>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="clue-group">
+                        <h3>Down</h3>
+                        {% for clue in clues if clue.direction == 'Down' %}
+                        <div class="clue-item">
+                            <span class="clue-number">{{ clue.number }}.</span>
+                            {{ clue.question }} <strong>({{ clue.answer }})</strong>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function copyLink(id) {
+            const url = window.location.origin + "/solve/" + id;
+            navigator.clipboard.writeText(url).then(() => {
+                alert("Link copied to clipboard: " + url);
+            });
+        }
+    </script>
+</body>
+
+</html>
