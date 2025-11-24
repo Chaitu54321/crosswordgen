@@ -13,19 +13,48 @@ def find_intersections(a, b):
     return matches
 
 def can_place(grid, word, row, col, horizontal):
-    for i,ch in enumerate(word):
+    length = len(word)
+    
+    # Check bounds
+    if horizontal:
+        if col < 0 or col + length > GRID: return False
+        if row < 0 or row >= GRID: return False
+    else:
+        if row < 0 or row + length > GRID: return False
+        if col < 0 or col >= GRID: return False
+
+    # Check cell immediately before
+    if horizontal:
+        if col > 0 and grid[row][col-1] is not None: return False
+    else:
+        if row > 0 and grid[row-1][col] is not None: return False
+
+    # Check cell immediately after
+    if horizontal:
+        if col + length < GRID and grid[row][col+length] is not None: return False
+    else:
+        if row + length < GRID and grid[row+length][col] is not None: return False
+
+    for i, ch in enumerate(word):
         r = row + (0 if horizontal else i)
         c = col + (i if horizontal else 0)
 
-        if r < 0 or r >= GRID or c < 0 or c >= GRID:
-            return False
         cell = grid[r][c]
-        if cell is not None and cell['char'] != ch:
-            return False
         
-        # Check adjacent cells to ensure we don't accidentally merge with other words
-        # This is a simplified check; a full check would be more complex
-        # For now, we rely on the intersection logic and basic bounds
+        if cell is not None:
+            # Intersection point
+            if cell['char'] != ch:
+                return False
+        else:
+            # Empty cell, check neighbors
+            # If horizontal, check up/down
+            if horizontal:
+                if r > 0 and grid[r-1][c] is not None: return False
+                if r < GRID - 1 and grid[r+1][c] is not None: return False
+            else: # Vertical, check left/right
+                if c > 0 and grid[r][c-1] is not None: return False
+                if c < GRID - 1 and grid[r][c+1] is not None: return False
+                
     return True
 
 def place(grid, word, row, col, horizontal):
